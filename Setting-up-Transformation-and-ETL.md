@@ -1,6 +1,7 @@
 #summary a guide to setting up Transformation and ETL
+(most of this is now obsolete since moving to Stetl: http://stetl.org)
 
-= Introduction =
+<h1>Introduction</h1>
 
 This `HowTo` describes how to transform your local national data 
 to INSPIRE harmonized data and how to embed this transformation in a
@@ -12,7 +13,7 @@ INSPIRE data. "Content Transformation" is a similar term as ETL and may be found
 The ETL is tightly integrated with the provision of download and view network services via WFS and respectively
 WMS. These network services are not part of this `HowTo`.
 
-= The ETL Chain =
+<h1>The ETL Chain</h1>
 The image below shows the core/skeleton ETL chain. Although this image shows some data specific to the
 Dutch Kadaster (Oracle and `MapInfo`), the overall processing steps remain identical and will be expanded below.
 The circles depict processing steps, the rectangles intermediate results (files). The arrows denote the flow of data.
@@ -21,12 +22,12 @@ The circles depict processing steps, the rectangles intermediate results (files)
 
 Note: in some cases, as will be described below, the `export` and 'OGR` processing steps may be bundled together into a single processing step.
 
-= Background Reading =
+<h1>Background Reading</h1>
 
 This section contains references to the main background knowledge that helps to
 understand and conduct the ETL development process.
 
-== ETL Design and Tools ==
+<h2>ETL Design and Tools</h2>
 In order to grasp the steps that follow in upcoming sections we advise to
 first read about the concepts, design and technologies underlying the ETL.
 
@@ -57,7 +58,7 @@ that are used:
   * [http://en.wikipedia.org/wiki/XSLT XSLT] is used for model/schema transformation. To learn about XSLT, the best source to start is [http://www.w3schools.com/xsl the XSLT tutorial at W3Schools.com].
   * The ETL chain and the invokation of the tools like `xsltproc` and `ogr2ogr` are "glued" together using Unix/Linux shell scripts. To learn the [http://steve-parker.org/sh/sh.shtml Steve's Bourne / Bash shell scripting tutorial] is a good starting point.
 
-== Your Data and INSPIRE ==
+<h2>Your Data and INSPIRE</h2>
 Whatever tools you will use to transform your data to INSPIRE, you have to be familiar
 with the formats and schema's of both your data and the targeted harmonized INSPIRE data.
 
@@ -73,13 +74,13 @@ but the easiest is to use an XML editor or IDE like IntelliJ to be able to navig
 
 Last but not least you need to have a specification of your own data.
 
-= The Steps =
+<h1>The Steps</h1>
 So with all the reference documents, tools and data, what are the steps to develop an ETL for a source dataset X
 and a target INSPIRE Theme Y ? Basically it is best to look at the existing ETLs under the [https://code.google.com/p/inspire-foss/source/browse/#svn%2Ftrunk%2Fetl ETL folder within the Subversion repository] but
 we will try here to list a set of subsequent steps for the development process. Once you are familiar with the process
 you may change the order of the steps.
 
-== Steps Summary ==
+<h2>Steps Summary</h2>
 Without going into details, here is a summary of the main steps for developing an ETL for any source dataset X.
 
   # *Mapping Specs* - define the mapping from your source data objects/attributes to target INSPIRE Annex I-III Theme GML Features/properties in a document/Excel sheet.
@@ -109,7 +110,7 @@ This actual NWB example was developed in analogy to
 the `TransportNetworks` Theme developed under
 "NL.Kadaster". See [https://code.google.com/p/inspire-foss/source/browse/#svn%2Ftrunk%2Fetl%2FNL.Kadaster%2FTransportNetworks etl/NL.Kadaster/TransportNetworks folder].
 
-== Step 1 - Mapping Specs ==
+<h2>Step 1 - Mapping Specs</h2>
 Define the mapping from your source data objects/attributes to target INSPIRE Annex I-III Theme GML Features/properties
 in a document/Excel sheet.
 
@@ -136,7 +137,7 @@ Note: for NWB a `wegvak` corresponds to an INSPIRE `RoadLink` but what about `we
 candidate is `RoadNode`. Also there are certain `wegvakken` that may be mapped to INSPIRE `ERoads` (E-wegen).
 This is an extercise for further development.
 
-== Step 2 - Flatten ==
+<h2>Step 2 - Flatten</h2>
 Convert your source DB data into any simple/flat feature format: CSV, ESRI Shapefile, `MapInfo` File, flat GML.
 
 Often the source dataset resides in a production database such as Oracle Spatial or PostgreSQL/PostGIS and
@@ -152,7 +153,7 @@ is a single table (.shp file) with coordinates in the Dutch RD projection (EPSG:
 Note: if you are in the workshop using the InspireFossBoxSetup, you will find the NWB Shapefile in the directory
 `inspire/data/NWB` under your home directory.
 
-== Step 3 - Make GML ==
+<h2>Step 3 - Make GML</h2>
 Convert and reproject data from 2. into simple (flat) feature GML in the EPSG:4258 (ETRS89) projection.
 
 The purpose of this step is multifold:
@@ -188,7 +189,7 @@ Note: if you are in the workshop using the InspireFossBoxSetup, you will find th
 In some cases where you have direct access to the source database Steps 2+3 could be merged together
 using a single `ogr2ogr` command, as GDAL/OGR also can handle databases such as Oracle and PostGIS as input.
 
-== Step 4 - Test Samples ==
+<h2>Step 4 - Test Samples</h2>
 Get some representative sample GML from the file(s) generated in step 3 to be used to develop/test schema transformation with XSLT and
 put this GML in a test directory.
 
@@ -198,7 +199,7 @@ For NWB the test directory is at
 The test sample GML file is
 [https://code.google.com/p/inspire-foss/source/browse/trunk/etl/NL.RWS/TransportNetworks/test/wegvakken.gml wegvakken.gml].
 
-== Step 5 - XSLT Develop ==
+<h2>Step 5 - XSLT Develop</h2>
 This is the heart of transformation: here we develop the XSLT to transform from the
 flat GML format resulting from Step 3 into full INSPIRE schema GML. As we want to develop
 quickly, we take the test GML samples from Step 4 as source data.
@@ -216,7 +217,7 @@ What we see in this figure is two levels of reuse:
 The three levels of XSL scripts depicted in the figure correspond bottom to top to the Steps 5a-5c below.
 
 
-=== Step 5a - XSLT - Callable templates ===
+=<h2>Step 5a - XSLT - Callable templates</h2>=
 Here we will develop/reuse
 generic XSLT Callable Templates for the target feature(s) generation
 within [https://code.google.com/p/inspire-foss/source/browse/#svn%2Ftrunk%2Fetl%2Fshared the shared ETL directory].
@@ -227,7 +228,7 @@ is used and [https://code.google.com/p/inspire-foss/source/browse/trunk/etl/shar
 One way to look at these XSLT scripts is as ordinary functions that generate
 an GML construct with parameters filled in.
 
-=== Step 5b - XSLT - Extraction ===
+=<h2>Step 5b - XSLT - Extraction</h2>=
 Here we will write an XSLT that mainly
 will extract attributes from the local source GML (see step 4.) and calling the XSLT callable templates
 from step 5a.
@@ -236,7 +237,7 @@ For NWB the result is
 [https://code.google.com/p/inspire-foss/source/browse/trunk/etl/NL.RWS/TransportNetworks/local-to-inspire-tn-ro.xsl etl/NL.RWS/TransportNetworks/local-to-inspire-tn-ro.xsl].
 With `tn-ro` being the XML Namespace for `RoadTransportNetwork`.
 
-=== Step 5c - XSLT - GML container ===
+=<h2>Step 5c - XSLT - GML container</h2>=
 Here we will write an XSLT to generate
 what is called a "spatial dataset GML container". This is mainly
 the outer XML tags/attributes to hold all transformed features.
@@ -250,7 +251,7 @@ For NWB the result is
 
 With `-sd-` stands for `SpatialDataset`.
 
-=== Step 5d - XSLT shell script ===
+=<h2>Step 5d - XSLT shell script</h2>=
 Here we develop the shell script to invoke the transformation described here in Steps 5a-5c.
 
 For NWB the result is
@@ -274,14 +275,14 @@ For testing our sample GML we use the script
 The final GML result form the test file is:
 [https://code.google.com/p/inspire-foss/source/browse/trunk/etl/NL.RWS/TransportNetworks/test/tn-roadnetwork.gml etl/NL.RWS/TransportNetworks/test/tn-roadnetwork.gml]
 
-== Step 6 - Validation ==
+<h2>Step 6 - Validation</h2>
 This step is mainly a shell script to invoke the standard Validator present in the project.
 In practice Step 5 and Step 6 are used in an iterative fashion: develop some XSLT, generate INSPIRE GML, validate etc.
 
 For NWB see:
 [https://code.google.com/p/inspire-foss/source/browse/trunk/etl/NL.RWS/TransportNetworks/test/validate.sh etl/NL.RWS/TransportNetworks/test/validate.sh].
 
-== Step 7 - Load ==
+<h2>Step 7 - Load</h2>
 This step is mainly a shell script to invoke the standard deegree FSLoader present in the project.
 The advantage of FSLoader is that the deegree server does not need to be running.
 
@@ -291,13 +292,13 @@ HTTP tool like `curl`.
 For testing our sample GML we use the script
 [https://code.google.com/p/inspire-foss/source/browse/trunk/etl/NL.RWS/TransportNetworks/test/load.sh etl/NL.RWS/TransportNetworks/test/load.sh]
 
-== Step 8 - Full ETL ==
+<h2>Step 8 - Full ETL</h2>
 Here we invoke the ETL on the entire source dataset.
 
 For NWB we use the script:
 [https://code.google.com/p/inspire-foss/source/browse/trunk/etl/NL.RWS/bin/tn-etl.sh etl/NL.RWS/bin/tn-etl.sh].
 
-== Step 9 - WFS/WMS test ==
+<h2>Step 9 - WFS/WMS test</h2>
 This step is optional but it is always nice to see something. (TO BE FINALIZED)
 
 
