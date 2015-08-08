@@ -1,5 +1,4 @@
-#summary a guide to setting up Transformation and ETL
-(most of this is now obsolete since moving to Stetl: http://stetl.org)
+<b><i>(most of this is now obsolete since moving to Stetl: http://stetl.org)</i></b>
 
 <h1>Introduction</h1>
 
